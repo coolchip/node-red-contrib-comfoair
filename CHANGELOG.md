@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- comfoair 2.1.0
+  - new commands `getStatus`, `getDelays`, `getPreheaterState`, `getInputs`, `getSensorData`, `getHeaterSettings`, `getConnectorBoardVersion`, `setDelays`, `setHeaterSettings` and `setRs232Mode`
+  - `getTemperatures`: `outgoing air` in `sensorConnected`, the misspelled `outgoning air` is still available
+  - `getFlapState`: the motor currents have no unit
+
 ## 1.0.0
 
 ### Breaking changes

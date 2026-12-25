@@ -1,6 +1,6 @@
 {
   "name": "node-red-contrib-comfoair",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Node-RED Node, that reads and parses the data from a Zehnder ComfoAir 350 and similar devices",
   "main": "comfoair.js",
   "scripts": {
@@ -8,7 +8,7 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "comfoair": "^2.0.0"
+    "comfoair": "^2.1.0"
   },
   "keywords": [
     "node-red",

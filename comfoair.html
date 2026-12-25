@@ -21,6 +21,13 @@
     <li>getTemperatures - Temperatures</li>
     <li>getTemperatureStates - Temperature states</li>
     <li>getFaults - Operating faults</li>
+    <li>getStatus - Equipment of the device</li>
+    <li>getDelays - Delays and filter interval</li>
+    <li>getPreheaterState - State of preheater and frost protection</li>
+    <li>getInputs - Level switch and switching inputs</li>
+    <li>getSensorData - Enthalpy sensor and analog inputs</li>
+    <li>getHeaterSettings - Settings of ground heat exchanger, cooker hood and heater</li>
+    <li>getConnectorBoardVersion - Version of the connector board</li>
     </ul>
 
     <h3>Write Functions</h3>
@@ -29,6 +36,9 @@
     <li>setComfortTemperature - Set comfort temperature, Arguments: temperature</li>
     <li>setVentilationLevel - Set ventilation level, Arguments: exhaustAway, exhaustLow, exhaustMiddle, exhaustHigh, supplyAway, supplyLow, supplyMiddle, supplyHigh</li>
     <li>reset - Reset and self test, Arguments: resetFaults, resetSettings, runSelfTest, resetFilterTimer</li>
+    <li>setDelays - Set delays and filter interval, Arguments: bathroomSwitchOnDelay, bathroomSwitchOffDelay, l1OffDelay, boostVentilation, filterInterval, rfHighTimeShort, rfHighTimeLong, cookerHoodOffDelay</li>
+    <li>setHeaterSettings - Set heater settings, Arguments: groundHeatExchangerLow, groundHeatExchangerHigh, groundHeatExchangerSpeedUp, cookerHoodSpeedUp, heaterTemperature</li>
+    <li>setRs232Mode - Set RS232 mode, Arguments: mode (end, pcOnly, pcMaster, pcLog). The operating unit at the wall may not work until you set the mode 'end'.</li>
     </ul>
 </script>
 
