@@ -12,6 +12,10 @@ Just run
     npm install node-red-contrib-comfoair
 ```
 
+Node-RED 3 and Node.js 20 or newer are required. No compiler is needed on Linux (x64, ARMv6, ARMv7, ARM64), macOS and Windows.
+
+If you update from version 0.x, please have a look at the [CHANGELOG](CHANGELOG.md).
+
 ### How to use
 Connect to your bus system via serial connection and configure the comfoair node.
 Follow the instruction for [streaming with comfoair](https://github.com/coolchip/node-comfoair#as-streaming-object) and pass json objects to this node.
