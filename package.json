@@ -1,16 +1,14 @@
 {
   "name": "node-red-contrib-comfoair",
-  "version": "0.0.9",
+  "version": "1.0.0",
   "description": "Node-RED Node, that reads and parses the data from a Zehnder ComfoAir 350 and similar devices",
   "main": "comfoair.js",
   "scripts": {
-    "lint": "npx eslint ."
+    "lint": "eslint .",
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "comfoair": "^1.0.6"
-  },
-  "devDependencies": {
-    "eslint": "^8.41.0"
+    "comfoair": "^2.0.0"
   },
   "keywords": [
     "node-red",
@@ -27,7 +25,8 @@
     "nodes": {
       "comfoair": "comfoair.js",
       "comfoair-connection": "comfoair-connection.js"
-    }
+    },
+    "version": ">=3.0.0"
   },
   "author": "Sebastian Balling",
   "license": "MIT",
@@ -37,5 +36,20 @@
   },
   "bugs": {
     "url": "https://github.com/coolchip/node-red-contrib-comfoair/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "comfoair*.js",
+    "comfoair*.html",
+    "lib",
+    "locales",
+    "icons",
+    "examples"
+  ],
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0"
   }
 }

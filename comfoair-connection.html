@@ -1,4 +1,4 @@
-<script type="text/x-red" data-template-name="comfoair-connection">
+<script type="text/html" data-template-name="comfoair-connection">
     <div id="node-inputs-comfoair-serial">
         <div class="form-row">
             <label for="node-config-input-serialport">
@@ -48,6 +48,7 @@
             return this.serialport + ':' + this.serialbaud;
         },
         oneditprepare: function () {
+            var node = this;
             var blist = [{
                     value: '115200',
                     label: '115200',
@@ -105,13 +106,6 @@
                     validate: /^[0-9]*$/
                 }
             ];
-            var serialbaudType = 'custom';
-            for (var i in blist) {
-                if (this.serialbaud === blist[i].value) {
-                    serialbaudType = this.serialbaud;
-                }
-            }
-
             $('#node-config-input-serialbaud').typedInput({
                 default: this.serialbaud,
                 types: blist
@@ -133,6 +127,9 @@
                             $('#node-config-input-serialport').autocomplete('destroy');
                         }
                     }).autocomplete('search','');
+                }).fail(function() {
+                    $('#node-config-lookup-serial').removeClass('disabled');
+                    RED.notify(node._('comfoair-connection.errors.list'), 'error');
                 });
             });
         },

@@ -3,7 +3,7 @@
         "label": {
             "datasource": "Data source"
         },
-        "onopen": "serial port __port__ to comfoair opened at __baud__ baud __config__",
+        "onopen": "serial port __port__ to comfoair opened at __baud__ baud",
         "errors": {
             "missing-conf": "missing serial config",
             "serial-port": "serial port",

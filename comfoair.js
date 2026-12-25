@@ -1,183 +1,67 @@
 'use strict';
 
 const Comfoair = require('comfoair');
-const events = require('events');
+const Connections = require('./lib/connections');
+
+const commandNames = Comfoair.getAvailableCommands().map(({ name }) => name);
 
 module.exports = function (RED) {
+    const connections = new Connections({
+        info: (key, values) => RED.log.info(RED._(`comfoair.${key}`, values)),
+        error: (key, values) => RED.log.error(RED._(`comfoair.errors.${key}`, values))
+    });
+
     function ComfoairNode(config) {
         RED.nodes.createNode(this, config);
-        this.serialConfig = RED.nodes.getNode(config.datasource);
+        const node = this;
 
-        if (this.serialConfig) {
-            const node = this;
-
-            node.comfoair = comfoairPool.get(node.serialConfig.serialport, node.serialConfig.serialbaud, node.serialConfig.reconnectTimeout);
-            node.comfoair.on('ready', () => {
-                node.status({
-                    fill: 'green',
-                    shape: 'dot',
-                    text: 'node-red:common.status.connected'
-                });
-            });
-            node.comfoair.on('closed', () => {
-                node.status({
-                    fill: 'red',
-                    shape: 'ring',
-                    text: 'node-red:common.status.not-connected'
-                });
-            });
-
-            node.on('input', function (msg, send, done) {
-                // For maximum backwards compatibility, check that send exists.
-                // If this node is installed in Node-RED 0.x, it will need to
-                // fallback to using `node.send`
-                send = send || function () {
-                    node.send.apply(node, arguments);
-                };
-                const handleError = function (err, msg) {
-                    if (done) {
-                        done(err);
-                    } else {
-                        node.error(err, msg);
-                    }
-                };
-                if (Object.prototype.hasOwnProperty.call(msg, 'payload')) {
-                    if (typeof msg.payload.name !== 'string') return handleError('Invalid data for msg.payload.name. Expected a function name as string.', msg);
-                    if (typeof msg.payload.params !== 'object') return handleError('Invalid data for msg.payload.params. Expected an object.', msg);
-                    if (!node.comfoair.isValidFunction(msg.payload.name)) return handleError(`Input '${msg.payload.name}' is no valid function name.`, msg);
-
-                    node.comfoair.runCommand(msg.payload.name, msg.payload.params, (err, resp) => {
-                        if (err) {
-                            const errMsg = `comfoair [${node.comfoair.port}] runCommand(${msg.payload.name}): ${err.message}`;
-                            return handleError(errMsg, msg);
-                        }
-                        if (resp) {
-                            if (!resp.valid) {
-                                node.warn(`${resp.error} for ${msg.payload.name}`);
-                                if (done) {
-                                    done();
-                                }
-                                return;
-                            }
-
-                            msg.payload = resp.payload || {};
-                            msg.payload.type = resp.type;
-                            send(msg);
-                            if (done) {
-                                done();
-                            }
-                        }
-                    });
-                } else {
-                    if (done) {
-                        done();
-                    }
-                }
-            });
-        } else {
-            this.error(RED._('comfoair.errors.missing-conf'));
+        const serialConfig = RED.nodes.getNode(config.datasource);
+        if (!serialConfig) {
+            node.error(RED._('comfoair.errors.missing-conf'));
+            return;
         }
 
-        this.on('close', function (done) {
-            if (this.serialConfig) {
-                comfoairPool.close(this.serialConfig.serialport, done);
-            } else {
+        const connection = connections.acquire({
+            port: serialConfig.serialport,
+            baud: serialConfig.serialbaud,
+            reconnectTimeout: serialConfig.reconnectTimeout
+        });
+
+        const showStatus = () => {
+            node.status(connection.isConnected
+                ? { fill: 'green', shape: 'dot', text: 'node-red:common.status.connected' }
+                : { fill: 'red', shape: 'ring', text: 'node-red:common.status.not-connected' });
+        };
+        connection.on('connected', showStatus);
+        connection.on('disconnected', showStatus);
+        showStatus();
+
+        node.on('input', (msg, send, done) => {
+            if (!Object.hasOwn(msg, 'payload')) return done();
+
+            const { name, params } = msg.payload ?? {};
+            if (typeof name !== 'string') return done('Invalid data for msg.payload.name. Expected a function name as string.');
+            if (typeof params !== 'object') return done('Invalid data for msg.payload.params. Expected an object.');
+            if (!commandNames.includes(name)) return done(`Input '${name}' is no valid function name.`);
+
+            connection.runCommand(name, params, (err, resp) => {
+                if (err) return done(`comfoair [${connection.port}] runCommand(${name}): ${err.message}`);
+                if (!resp.valid) {
+                    node.warn(`${resp.error} for ${name}`);
+                    return done();
+                }
+                msg.payload = { ...resp.payload, type: resp.type };
+                send(msg);
                 done();
-            }
+            });
+        });
+
+        node.on('close', (done) => {
+            connection.removeListener('connected', showStatus);
+            connection.removeListener('disconnected', showStatus);
+            connections.release(connection, done);
         });
     }
+
     RED.nodes.registerType('comfoair', ComfoairNode);
-
-    const comfoairPool = (function () {
-        const connections = {};
-        return {
-            get(port, baud, reconnectTimeout) {
-                // just return the connection object if already have one
-                // key is the port (file path)
-                const id = port;
-                if (connections[id]) return connections[id];
-
-                connections[id] = (function () {
-                    const obj = {
-                        _emitter: new events.EventEmitter(),
-                        comfoair: null,
-                        _closing: false,
-                        tout: null,
-                        port,
-                        on(eventName, cb) {
-                            this._emitter.on(eventName, cb);
-                        },
-                        runCommand(name, params, cb) {
-                            this.comfoair.runCommand(name, params, cb);
-                        },
-                        isValidFunction(name) {
-                            return (typeof this.comfoair[name] === 'function');
-                        }
-                    };
-                    const setupComfoair = function () {
-                        obj.comfoair = new Comfoair({
-                            port,
-                            baud
-                        });
-                        obj.comfoair.on('error', function (err) {
-                            RED.log.error(RED._('comfoair.errors.error', {
-                                port,
-                                error: err.toString()
-                            }));
-                            obj._emitter.emit('closed');
-                            obj.tout = setTimeout(function () {
-                                setupComfoair();
-                            }, reconnectTimeout);
-                        });
-                        obj.comfoair.on('close', function () {
-                            if (!obj._closing) {
-                                RED.log.error(RED._('comfoair.errors.unexpected-close', {
-                                    port
-                                }));
-                                obj._emitter.emit('closed');
-                                obj.tout = setTimeout(function () {
-                                    setupComfoair();
-                                }, reconnectTimeout);
-                            }
-                        });
-                        obj.comfoair.on('open', function () {
-                            RED.log.info(RED._('comfoair.onopen', {
-                                port,
-                                baud
-                            }));
-                            if (obj.tout) {
-                                clearTimeout(obj.tout);
-                            }
-                            obj._emitter.emit('ready');
-                        });
-                    };
-                    setupComfoair();
-                    return obj;
-                }());
-                return connections[id];
-            },
-            close(port, done) {
-                if (connections[port]) {
-                    if (connections[port].tout != null) {
-                        clearTimeout(connections[port].tout);
-                    }
-                    connections[port]._closing = true;
-                    try {
-                        connections[port].comfoair.close(function () {
-                            RED.log.info(RED._('comfoair.errors.closed', {
-                                port
-                            }));
-                            done();
-                        });
-                    } catch (err) {
-                        RED.log.error(err);
-                        done();
-                    }
-                    delete connections[port];
-                } else {
-                    done();
-                }
-            }
-        };
-    }());
 };

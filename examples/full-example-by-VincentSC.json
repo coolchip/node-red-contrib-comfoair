@@ -254,7 +254,7 @@
         "z": "f1f45be1.d6959",
         "name": "setComfortTemperature 19.0",
         "topic": "",
-        "payload": "{\"name\":\"setComfortTemperature\",\"params\":{\"temperature\":\"39.00\"}}",
+        "payload": "{\"name\":\"setComfortTemperature\",\"params\":{\"temperature\":19}}",
         "payloadType": "json",
         "repeat": "",
         "crontab": "",

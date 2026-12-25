@@ -6,8 +6,11 @@
             "baudrate": "Baud rate",
             "reconnectTimeout": "Reconnect timeout (ms)"
         },
+        "errors": {
+            "list": "Can't list the serial ports"
+        },
         "placeholder": {
-            "serialport": "for example: /dev/ttyUSB0/"
+            "serialport": "for example: /dev/ttyUSB0"
         }
     }
 }
